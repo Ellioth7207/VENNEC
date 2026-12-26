@@ -21,6 +21,19 @@ Sign in once with Google, then run `supabase/scripts/grant_admin.sql` in the SQL
 Signing in needs a page that starts the login, so this waits for the frontend
 (or a temporary local test page).
 
-## 4. Run the security tests
+## 4. Images
+Upload to `application-logos` or `application-screenshots` as `<application id>/<file>`,
+then store that name in `logo_path` or `image_path`. Buckets are private; serve images
+with signed URLs (see [security](security.md#storage)).
+
+## 5. Verify on the live API (after the frontend or a test client exists)
+1. Upload an image to a draft app. Without signing in, both the `/object/public/...` URL and
+   a `createSignedUrl` call must fail. Publish the app: signing must succeed.
+2. Try a wrong file type and an oversized file: both must be rejected.
+3. Call `record_download` twice from one device: `true`, then `false`. Repeat with a made-up
+   `x-forwarded-for` header: it should still return `false`. If it returns `true`, the
+   per-client limits can be bypassed.
+
+## 6. Run the security tests
 Paste `supabase/tests/security_test.sql` into the SQL editor. It ends with an error
 called `TEST_REPORT` by design; `failed=[]` means everything passed. Nothing is kept.

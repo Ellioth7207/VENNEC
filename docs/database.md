@@ -14,7 +14,9 @@ All primary keys are UUIDs. All timestamps are `timestamptz`.
 
 Rules enforced by the database:
 
-- Publishing an application needs a category, logo, short description and description.
+- Publishing an application needs a category, logo (`logo_path` or `logo_url`), short description and description.
+- `applications.logo_path` and `app_images.image_path` are object names, `<application id>/<file>`.
+- `features`: no null entries, at most 50 items and 5000 characters in total.
 - Publishing a release needs a `download_url` and `release_date`.
 - All URLs must start with `https://`. `file_size` is in bytes.
 - Deleting an application also deletes its releases, images and download counts. Archive to keep them.
@@ -26,7 +28,7 @@ Rules enforced by the database:
 | `publish_application(p_application_id)` | admin | Sets status to published |
 | `archive_application(p_application_id)` | admin | Sets status to archived |
 | `update_release(p_release_id, p_changes jsonb)` | admin | Changes listed fields only; unknown fields are rejected |
-| `record_download(p_release_id)` | anyone | Counts a click on a publicly visible release; returns `false` otherwise |
+| `record_download(p_release_id)` | anyone | Counts a click on a publicly visible release, rate limited; returns `false` if not counted |
 
 To publish a release:
 `update_release(id, '{"status":"published","release_date":"2027-01-01","download_url":"https://..."}')`

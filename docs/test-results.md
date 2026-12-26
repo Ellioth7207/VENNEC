@@ -1,14 +1,19 @@
-# Test results (26 December 2026)
+# Test results (26 December 2026, after the security patch)
 
 | Check | Result |
 |---|---|
-| `security_test.sql` on the Supabase project | 63 of 63 passed, rolled back |
-| Same script on a local PostgreSQL 16 stand-in (before applying) | 63 of 63 passed |
-| Catalog check | 7 tables, RLS on all, 6 foreign keys, 2 buckets |
-| Leftover test data | 0 rows |
-| Supabase security and performance advisors | no findings |
+| `security_test.sql` on the Supabase project | 84 of 84 passed, rolled back |
+| Same script on a local PostgreSQL 16 stand-in (before applying) | 84 of 84 passed |
+| Test data left on the project | 0 rows |
+| Buckets | both private |
+| Supabase performance advisor | no findings |
+| Supabase security advisor | 2 info notes: private rate tables have RLS and no policy (intended) |
 
-The tests simulate visitors, users and admins inside the database by switching
-Postgres role and JWT claims. **Not tested:** real Google sign-in, requests through the
-REST API, and real file uploads (so bucket size and type limits are configured but
-not exercised).
+Tests simulate visitors, users, admins and request headers inside the database.
+
+**Not verified:**
+- Real Google sign-in.
+- Requests through the REST and Storage APIs, including signed and public URLs.
+- Real file uploads, so size and MIME limits are configured but not exercised.
+- Which client IP headers the live gateway passes on, and whether they can be forged.
+- Rate limiting under concurrent load.
